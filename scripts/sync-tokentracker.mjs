@@ -231,9 +231,10 @@ function renderLedger(history, theme) {
     })
     .join("");
 
+  const sparkBg = dark ? "#0d1117" : "#ffffff";
   const sparkBlock = `
   <text x="${padX}" y="${sparkY - 8}" font-size="12" font-weight="600" fill="${text}" font-family="${sans}">Cumulative tokens · 累计 tokens</text>
-  <rect x="${padX}" y="${sparkY}" width="${heatW}" height="${sparkH}" rx="8" fill="${dark ? "#0d1117" : "#ffffff}" stroke="${grid}"/>
+  <rect x="${padX}" y="${sparkY}" width="${heatW}" height="${sparkH}" rx="8" fill="${sparkBg}" stroke="${grid}"/>
   ${sparkPath}
   ${sparkDots}`;
 
