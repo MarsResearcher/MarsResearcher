@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="96" viewBox="0 0 720 96" role="img" aria-label="Daily transmission">
-  <title>看板在盯着你。你也在盯着看板。 / The board is watching you. You’re watching it back.</title>
+  <title>今天的燃料闻起来像火箭。 / Today’s fuel smells like a rocket.</title>
   <rect width="100%" height="100%" rx="16" fill="#ffffff"/>
   <rect x="1" y="1" width="718" height="94" rx="15" fill="#f6f8fa" stroke="#d0d7de"/>
   <text x="24" y="28" font-size="11" fill="#0969da" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600">TRANSMISSION · 2026-12-17 · spicy</text>
-  <text x="24" y="54" font-size="16" fill="#1f2328" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600">看板在盯着你。你也在盯着看板。</text>
-  <text x="24" y="76" font-size="13" fill="#656d76" font-family="ui-sans-serif, system-ui, sans-serif">The board is watching you. You’re watching it back.</text>
+  <text x="24" y="54" font-size="16" fill="#1f2328" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="600">今天的燃料闻起来像火箭。</text>
+  <text x="24" y="76" font-size="13" fill="#656d76" font-family="ui-sans-serif, system-ui, sans-serif">Today’s fuel smells like a rocket.</text>
 </svg>

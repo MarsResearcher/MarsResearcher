@@ -131,6 +131,10 @@ function pickTransmission(point) {
       zh: "看板在盯着你。你也在盯着看板。",
       en: "The board is watching you. You’re watching it back.",
     },
+    {
+      zh: "虚空寄来账单了。先逃。",
+      en: "The void sent an invoice. Run first.",
+    },
   ];
   const craft = [
     {
@@ -140,6 +144,10 @@ function pickTransmission(point) {
     {
       zh: "造一点小东西，再回来看天气。",
       en: "Make a small thing. Then check the weather again.",
+    },
+    {
+      zh: "手比排行榜诚实。",
+      en: "Hands are more honest than leaderboards.",
     },
   ];
 
@@ -277,6 +285,109 @@ function renderMarsMark(point, theme) {
 
 function poeticCommitMessage(point, tx) {
   return `day ${point.date} · ${point.tokens_label} · #${point.rank} · ${tx.en}`;
+}
+
+async function upsertRadioLog(entry) {
+  const path = join(DATA, "radio-log.json");
+  let log = { entries: [] };
+  try {
+    log = JSON.parse(await readFile(path, "utf8"));
+  } catch {
+    // fresh log
+  }
+  const entries = Array.isArray(log.entries) ? [...log.entries] : [];
+  const idx = entries.findIndex((e) => e.date === entry.date);
+  if (idx >= 0) entries[idx] = entry;
+  else entries.push(entry);
+  entries.sort((a, b) => a.date.localeCompare(b.date));
+  const next = { updated_at: new Date().toISOString(), entries: entries.slice(-14) };
+  await writeFile(path, `${JSON.stringify(next, null, 2)}\n`);
+  return next;
+}
+
+/** Absurd receipt billed to the void. */
+function renderVoidInvoice(point, day0, theme) {
+  const dark = theme === "dark";
+  const bg = dark ? "#0d1117" : "#ffffff";
+  const panel = dark ? "#161b22" : "#f6f8fa";
+  const border = dark ? "#30363d" : "#d0d7de";
+  const text = dark ? "#e6edf3" : "#1f2328";
+  const muted = dark ? "#8b949e" : "#656d76";
+  const accent = dark ? "#f0883e" : "#bf3989";
+  const mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  const sans = "ui-sans-serif, system-ui, sans-serif";
+  const width = 720;
+  const height = 250;
+  const invoiceNo = `VOID-${point.date.replaceAll("-", "")}`;
+  const paid = "PAID IN CURIOSITY · 以好奇支付";
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Invoice to the void">
+  <title>Invoice to the void · ${esc(point.tokens_label)}</title>
+  <rect width="100%" height="100%" rx="16" fill="${bg}"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="15" fill="${panel}" stroke="${border}" stroke-dasharray="6 4"/>
+  <text x="28" y="36" font-size="18" font-weight="700" fill="${text}" font-family="${sans}">INVOICE → THE VOID · 给虚空的收据</text>
+  <text x="28" y="58" font-size="12" fill="${muted}" font-family="${mono}">${esc(invoiceNo)} · from MarsResearcher / UNTHINK</text>
+  <line x1="28" y1="72" x2="${width - 28}" y2="72" stroke="${border}" stroke-dasharray="2 4"/>
+  <text x="28" y="100" font-size="13" fill="${muted}" font-family="${sans}">ITEM</text>
+  <text x="420" y="100" font-size="13" fill="${muted}" font-family="${sans}">QTY</text>
+  <text x="560" y="100" font-size="13" fill="${muted}" font-family="${sans}">AMOUNT</text>
+  <text x="28" y="128" font-size="14" fill="${text}" font-family="${mono}">AI coding tokens</text>
+  <text x="420" y="128" font-size="14" fill="${text}" font-family="${mono}">${esc(point.tokens_label)}</text>
+  <text x="560" y="128" font-size="14" fill="${text}" font-family="${mono}">$${esc(String(point.cost_usd))}</text>
+  <text x="28" y="156" font-size="14" fill="${text}" font-family="${mono}">Leaderboard rank</text>
+  <text x="420" y="156" font-size="14" fill="${text}" font-family="${mono}">1</text>
+  <text x="560" y="156" font-size="14" fill="${accent}" font-family="${mono}">#${esc(String(point.rank))}</text>
+  <text x="28" y="184" font-size="14" fill="${text}" font-family="${mono}">Day-0 plaque</text>
+  <text x="420" y="184" font-size="14" fill="${text}" font-family="${mono}">${esc(day0?.date || "—")}</text>
+  <text x="560" y="184" font-size="14" fill="${text}" font-family="${mono}">sealed</text>
+  <line x1="28" y1="200" x2="${width - 28}" y2="200" stroke="${border}"/>
+  <text x="28" y="226" font-size="14" font-weight="700" fill="${accent}" font-family="${sans}">${esc(paid)}</text>
+  <text x="${width - 28}" y="226" font-size="12" fill="${muted}" font-family="${mono}" text-anchor="end">no refunds · 概不退款</text>
+</svg>
+`;
+}
+
+/** Recent transmission diary — gets funnier as days stack. */
+function renderRadioLog(radio, theme) {
+  const dark = theme === "dark";
+  const bg = dark ? "#0d1117" : "#ffffff";
+  const panel = dark ? "#161b22" : "#f6f8fa";
+  const border = dark ? "#30363d" : "#d0d7de";
+  const text = dark ? "#e6edf3" : "#1f2328";
+  const muted = dark ? "#8b949e" : "#656d76";
+  const accent = dark ? "#58a6ff" : "#0969da";
+  const mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  const sans = "ui-sans-serif, system-ui, sans-serif";
+  const entries = (radio.entries || []).slice(-7).reverse();
+  const width = 720;
+  const rowH = 34;
+  const headerH = 56;
+  const height = headerH + Math.max(entries.length, 1) * rowH + 24;
+
+  const rows =
+    entries.length === 0
+      ? `<text x="24" y="${headerH + 18}" font-size="13" fill="${muted}" font-family="${sans}">No transmissions yet.</text>`
+      : entries
+          .map((e, i) => {
+            const y = headerH + i * rowH;
+            return `
+    <text x="24" y="${y + 18}" font-size="12" fill="${muted}" font-family="${mono}">${esc(e.date)}</text>
+    <text x="120" y="${y + 18}" font-size="12" fill="${accent}" font-family="${mono}">${esc(e.mood)}</text>
+    <text x="200" y="${y + 18}" font-size="13" fill="${text}" font-family="${sans}">${esc(e.zh)}</text>`;
+          })
+          .join("");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Mars radio log">
+  <title>Mars radio log</title>
+  <rect width="100%" height="100%" rx="16" fill="${bg}"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="15" fill="${panel}" stroke="${border}"/>
+  <text x="24" y="32" font-size="16" font-weight="700" fill="${text}" font-family="${sans}">RADIO LOG · 火星电台</text>
+  <text x="24" y="48" font-size="11" fill="${muted}" font-family="${sans}">Last transmissions from the sleepy lab</text>
+  ${rows}
+</svg>
+`;
 }
 
 async function patchReadmeHatch(href) {
@@ -544,6 +655,19 @@ async function main() {
   await writeFile(join(ASSETS, "hatch-light.svg"), renderHatch(tx, "light"));
   await writeFile(join(ASSETS, "mars-dark.svg"), renderMarsMark(point, "dark"));
   await writeFile(join(ASSETS, "mars-light.svg"), renderMarsMark(point, "light"));
+
+  const radio = await upsertRadioLog({
+    date: tx.date,
+    mood: tx.mood,
+    zh: tx.zh,
+    en: tx.en,
+    door: tx.escape.href,
+  });
+  await writeFile(join(ASSETS, "radio-dark.svg"), renderRadioLog(radio, "dark"));
+  await writeFile(join(ASSETS, "radio-light.svg"), renderRadioLog(radio, "light"));
+  await writeFile(join(ASSETS, "invoice-dark.svg"), renderVoidInvoice(point, day0, "dark"));
+  await writeFile(join(ASSETS, "invoice-light.svg"), renderVoidInvoice(point, day0, "light"));
+
   await patchReadmeHatch(tx.escape.href);
   await writeFile(join(DATA, "commit-message.txt"), `${poeticCommitMessage(point, tx)}\n`);
 
@@ -563,6 +687,7 @@ async function main() {
         line: tx.en,
         door: tx.escape.href,
         day0: day0.date,
+        radio_entries: radio.entries.length,
       },
       null,
       2,

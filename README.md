@@ -90,3 +90,30 @@ Meter too loud → [Island Time](https://marsresearcher.github.io/island-time/) 
 
 安静下来 → [PicLab](https://marsresearcher.github.io/piclab/)（离线排版，项目留在本机）  
 When it hushes → [PicLab](https://marsresearcher.github.io/piclab/) (offline layout, local projects)
+
+---
+
+## 4 · 给虚空的收据 · Invoice to the void
+
+tokens 是数量，美元是玩笑，rank 是勋章——一律开给虚空，**以好奇支付**。  
+Tokens are quantity, dollars are a joke, rank is a medal — billed to the void, **paid in curiosity**.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/invoice-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/invoice-light.svg" />
+    <img src="./assets/invoice-dark.svg" alt="Invoice to the void" width="100%" />
+  </picture>
+</p>
+
+<details>
+<summary>📡 火星电台 · Mars radio log（展开看最近传输）</summary>
+<br/>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/radio-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/radio-light.svg" />
+    <img src="./assets/radio-dark.svg" alt="Mars radio log" width="100%" />
+  </picture>
+</p>
+</details>
