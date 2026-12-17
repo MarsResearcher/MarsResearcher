@@ -200,8 +200,107 @@ function renderTransmission(tx, theme) {
 `;
 }
 
+/** Big clickable “door” — mood decides where it leads. */
+function renderHatch(tx, theme) {
+  const dark = theme === "dark";
+  const bg = dark ? "#0d1117" : "#ffffff";
+  const spicy = tx.mood === "spicy";
+  const craft = tx.mood === "craft";
+  const fill = spicy
+    ? dark
+      ? "#238636"
+      : "#2da44e"
+    : craft
+      ? dark
+        ? "#1f6feb"
+        : "#0969da"
+      : dark
+        ? "#6e7681"
+        : "#656d76";
+  const text = "#ffffff";
+  const muted = dark ? "#c9d1d9" : "#f6f8fa";
+  const sans = "ui-sans-serif, system-ui, sans-serif";
+  const width = 720;
+  const height = 88;
+  const label =
+    tx.mood === "spicy"
+      ? "DOOR · 逃走 Escape"
+      : tx.mood === "craft"
+        ? "DOOR · 动手 Craft"
+        : "DOOR · 计量 Meter";
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(tx.escape.zh)}">
+  <title>${esc(tx.escape.zh)} ${esc(tx.escape.en)}</title>
+  <rect width="100%" height="100%" rx="16" fill="${bg}"/>
+  <rect x="8" y="8" width="${width - 16}" height="${height - 16}" rx="12" fill="${fill}"/>
+  <text x="36" y="36" font-size="12" fill="${muted}" font-family="${sans}" font-weight="600">${esc(label)}</text>
+  <text x="36" y="62" font-size="22" fill="${text}" font-family="${sans}" font-weight="700">${esc(tx.escape.zh)}  ${esc(tx.escape.en)}</text>
+</svg>
+`;
+}
+
+/** Sleepy Mars mark — orbit completeness rises as rank number gets smaller. */
+function renderMarsMark(point, theme) {
+  const dark = theme === "dark";
+  const bg = "none";
+  const planet = dark ? "#c1440e" : "#e8590c";
+  const shade = dark ? "#8a2e0a" : "#c2410c";
+  const ring = dark ? "#8b949e" : "#656d76";
+  const zzz = dark ? "#e6edf3" : "#1f2328";
+  const rank = Math.max(1, point.rank || 9999);
+  // rank 1 ≈ full ring, rank 5000+ ≈ thin arc
+  const completeness = Math.max(0.12, Math.min(1, 1 - Math.log10(rank) / 4));
+  const circ = 2 * Math.PI * 34;
+  const dash = circ * completeness;
+  const gap = circ - dash;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="120" viewBox="0 0 220 120" role="img" aria-label="Sleepy Mars">
+  <title>MarsResearcher · rank #${esc(String(rank))}</title>
+  <rect width="220" height="120" fill="${bg}"/>
+  <ellipse cx="90" cy="62" rx="42" ry="40" fill="${planet}"/>
+  <ellipse cx="78" cy="54" rx="10" ry="7" fill="${shade}" opacity="0.55"/>
+  <ellipse cx="104" cy="72" rx="14" ry="9" fill="${shade}" opacity="0.4"/>
+  <!-- sleepy eyes -->
+  <path d="M72 58 q6 6 12 0" fill="none" stroke="#1f1208" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M96 58 q6 6 12 0" fill="none" stroke="#1f1208" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- zzz -->
+  <text x="128" y="40" font-size="16" fill="${zzz}" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700">💤</text>
+  <!-- orbit -->
+  <circle cx="90" cy="62" r="34" fill="none" stroke="${ring}" stroke-width="2" stroke-dasharray="${dash.toFixed(1)} ${gap.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 90 62)" opacity="0.9"/>
+  <circle cx="${90 + 34}" cy="62" r="3.5" fill="${ring}"/>
+  <text x="150" y="70" font-size="12" fill="${ring}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">#${esc(String(rank))}</text>
+</svg>
+`;
+}
+
 function poeticCommitMessage(point, tx) {
   return `day ${point.date} · ${point.tokens_label} · #${point.rank} · ${tx.en}`;
+}
+
+async function patchReadmeHatch(href) {
+  const readmePath = join(ROOT, "README.md");
+  let readme = await readFile(readmePath, "utf8");
+  const block = `<!-- HATCH:START -->
+<p align="center">
+  <a href="${href}">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/hatch-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/hatch-light.svg" />
+      <img src="./assets/hatch-dark.svg" alt="Today’s door" width="100%" />
+    </picture>
+  </a>
+</p>
+<!-- HATCH:END -->`;
+  if (!readme.includes("<!-- HATCH:START -->")) {
+    throw new Error("README.md missing HATCH markers");
+  }
+  readme = readme.replace(
+    /<!-- HATCH:START -->[\s\S]*?<!-- HATCH:END -->/,
+    block,
+  );
+  await writeFile(readmePath, readme);
 }
 
 function esc(s) {
@@ -438,8 +537,14 @@ async function main() {
 
   const tx = pickTransmission(point);
   await writeFile(join(DATA, "transmission.json"), `${JSON.stringify(tx, null, 2)}\n`);
+  await writeFile(join(DATA, "hatch.json"), `${JSON.stringify(tx.escape, null, 2)}\n`);
   await writeFile(join(ASSETS, "transmission-dark.svg"), renderTransmission(tx, "dark"));
   await writeFile(join(ASSETS, "transmission-light.svg"), renderTransmission(tx, "light"));
+  await writeFile(join(ASSETS, "hatch-dark.svg"), renderHatch(tx, "dark"));
+  await writeFile(join(ASSETS, "hatch-light.svg"), renderHatch(tx, "light"));
+  await writeFile(join(ASSETS, "mars-dark.svg"), renderMarsMark(point, "dark"));
+  await writeFile(join(ASSETS, "mars-light.svg"), renderMarsMark(point, "light"));
+  await patchReadmeHatch(tx.escape.href);
   await writeFile(join(DATA, "commit-message.txt"), `${poeticCommitMessage(point, tx)}\n`);
 
   await writeFile(join(ASSETS, "ledger-dark.svg"), renderLedger(history, "dark"));
@@ -456,6 +561,7 @@ async function main() {
         snapshots: history.points.length,
         mood: tx.mood,
         line: tx.en,
+        door: tx.escape.href,
         day0: day0.date,
       },
       null,
