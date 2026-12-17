@@ -1,10 +1,10 @@
 # zxinl · UNTHINK 💤
 
 有时候在造工具，有时候在造小岛。  
-有时候——在把 AI 写代码的用量，摊在阳光下看。
+有时候——把 AI 写代码的用量，摊在阳光下看。
 
 Sometimes I build tools. Sometimes I build tiny islands.  
-Sometimes I put my AI coding burn rate on the wall.
+Sometimes I put the AI coding meter where everyone can see it.
 
 🌐 [unthink.ink](https://unthink.ink) · ✉️ [ai_agent2025@qq.com](mailto:ai_agent2025@qq.com)
 
@@ -18,13 +18,9 @@ Sometimes I put my AI coding burn rate on the wall.
 
 ## AI coding usage
 
-这不是装饰徽章——是我的 **AI 写代码用量看板**（TokenTracker）。  
-卡片镜像在本仓库 `assets/`，每天由 GitHub Action 刷新；下面的账本会随天数变长。
+我的 [TokenTracker](https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme) 用量看板。  
+My TokenTracker board — how much AI coding I actually burn.
 
-Not a vanity badge — a live board of AI coding burn.  
-The card is mirrored into this repo’s `assets/` and refreshed daily by Actions; the ledger below grows with every snapshot.
-
-<!-- Theme-aware card (local mirrors) -->
 <p align="center">
   <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">
     <picture>
@@ -35,14 +31,10 @@ The card is mirrored into this repo’s `assets/` and refreshed daily by Actions
   </a>
 </p>
 
-<p align="center">
-  <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">打开完整画像 · Open full profile →</a>
-</p>
+### 用量账本 · Ledger
 
-### 用量账本 · AI coding ledger
-
-自己的历史，写在自己的 git 里——不是又一个外站挂件。  
-A history I own in git — not another third-party widget farm.
+每天一张快照，账本自己变长。  
+One snapshot a day — the ledger grows on its own.
 
 <p align="center">
   <picture>
