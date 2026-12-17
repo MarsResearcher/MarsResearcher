@@ -1,0 +1,41 @@
+name: Sync TokenTracker
+
+on:
+  schedule:
+    # Asia/Shanghai morning-ish (00:17 UTC ≈ 08:17 CST)
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-tokentracker
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Mirror embeds + grow ledger
+        run: node scripts/sync-tokentracker.mjs
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets data
+          git commit -m "chore: sync TokenTracker snapshot $(date -u +%Y-%m-%d)"
+          git push
