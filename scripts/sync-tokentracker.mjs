@@ -88,6 +88,23 @@ function esc(s) {
     .replaceAll('"', "&quot;");
 }
 
+function dateUTC(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+function addDaysUTC(isoDate, delta) {
+  const d = new Date(`${isoDate}T00:00:00.000Z`);
+  d.setUTCDate(d.getUTCDate() + delta);
+  return dateUTC(d);
+}
+
+function heatColor(level, dark) {
+  // 0 empty → 4 hottest (GitHub-ish greens)
+  const darkScale = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
+  const lightScale = ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"];
+  return (dark ? darkScale : lightScale)[level] || (dark ? darkScale[0] : lightScale[0]);
+}
+
 function renderLedger(history, theme) {
   const dark = theme === "dark";
   const bg = dark ? "#0d1117" : "#ffffff";
@@ -97,44 +114,156 @@ function renderLedger(history, theme) {
   const muted = dark ? "#8b949e" : "#656d76";
   const accent = dark ? "#3fb950" : "#1a7f37";
   const grid = dark ? "#21262d" : "#eaeef2";
+  const mono =
+    "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  const sans = "ui-sans-serif, system-ui, sans-serif";
 
-  const points = history.points.slice(-14);
-  const width = 680;
-  const rowH = 28;
-  const headerH = 64;
-  const footerH = 36;
-  const height = headerH + Math.max(points.length, 1) * rowH + footerH + 16;
-  const latest = points[points.length - 1];
+  const byDate = new Map(history.points.map((p) => [p.date, p]));
+  const latest = history.points[history.points.length - 1];
+  const end = latest?.date || todayUTC();
+  const days = 28;
+  const start = addDaysUTC(end, -(days - 1));
 
-  const maxTokens = Math.max(...points.map((p) => p.tokens || 0), 1);
-  const bars = points
-    .map((p, i) => {
-      const y = headerH + i * rowH;
-      const barW = Math.max(4, Math.round(((p.tokens || 0) / maxTokens) * 160));
-      return `
-      <rect x="24" y="${y + 6}" width="${barW}" height="16" rx="3" fill="${accent}" opacity="0.85"/>
-      <text x="200" y="${y + 18}" font-size="13" fill="${muted}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">${esc(p.date)}</text>
-      <text x="320" y="${y + 18}" font-size="13" fill="${text}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">${esc(p.tokens_label)} tok</text>
-      <text x="460" y="${y + 18}" font-size="13" fill="${text}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">$${esc(String(p.cost_usd))}</text>
-      <text x="560" y="${y + 18}" font-size="13" fill="${muted}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">#${esc(String(p.rank))}</text>`;
+  // Build 28-day window + intensity from token deltas (fallback: presence)
+  const windowPoints = [];
+  for (let i = 0; i < days; i++) {
+    const date = addDaysUTC(start, i);
+    windowPoints.push({ date, point: byDate.get(date) || null });
+  }
+  const tokenVals = history.points.map((p) => p.tokens || 0);
+  const minT = Math.min(...tokenVals, 0);
+  const maxT = Math.max(...tokenVals, 1);
+  const span = Math.max(maxT - minT, 1);
+
+  function levelFor(point) {
+    if (!point) return 0;
+    if (history.points.length < 2) return 3;
+    const t = ((point.tokens || 0) - minT) / span;
+    if (t >= 0.75) return 4;
+    if (t >= 0.5) return 3;
+    if (t >= 0.25) return 2;
+    return 1;
+  }
+
+  const width = 720;
+  const padX = 24;
+  const headerH = 118;
+  const cell = 14;
+  const gap = 3;
+  const heatW = days * (cell + gap) - gap;
+  const heatX = padX;
+  const heatY = headerH;
+  const heatH = cell;
+  const sparkY = heatY + heatH + 28;
+  const sparkH = 56;
+  const recent = history.points.slice(-7);
+  const rowH = 26;
+  const rowsY = sparkY + sparkH + 28;
+  const footerH = 28;
+  const height =
+    rowsY + Math.max(recent.length, 1) * rowH + footerH + 8;
+
+  // Hero stats
+  const hero = `
+  <text x="${padX}" y="34" font-size="18" font-weight="700" fill="${text}" font-family="${sans}">AI coding weather · 用量天气</text>
+  <text x="${padX}" y="54" font-size="12" fill="${muted}" font-family="${sans}">28-day strip · last snapshots · git-owned</text>
+  <text x="${padX}" y="92" font-size="28" font-weight="700" fill="${text}" font-family="${mono}">${esc(latest?.tokens_label || "—")}</text>
+  <text x="${padX}" y="110" font-size="12" fill="${muted}" font-family="${sans}">tokens</text>
+  <text x="220" y="92" font-size="28" font-weight="700" fill="${text}" font-family="${mono}">$${esc(String(latest?.cost_usd ?? "—"))}</text>
+  <text x="220" y="110" font-size="12" fill="${muted}" font-family="${sans}">cost</text>
+  <text x="400" y="92" font-size="28" font-weight="700" fill="${accent}" font-family="${mono}">#${esc(String(latest?.rank ?? "—"))}</text>
+  <text x="400" y="110" font-size="12" fill="${muted}" font-family="${sans}">rank</text>`;
+
+  // Heat strip
+  const heatCells = windowPoints
+    .map((w, i) => {
+      const x = heatX + i * (cell + gap);
+      const lvl = levelFor(w.point);
+      const title = w.point
+        ? `${w.date}: ${w.point.tokens_label} · $${w.point.cost_usd} · #${w.point.rank}`
+        : `${w.date}: no snapshot`;
+      return `<rect x="${x}" y="${heatY}" width="${cell}" height="${cell}" rx="3" fill="${heatColor(lvl, dark)}"><title>${esc(title)}</title></rect>`;
     })
     .join("");
 
-  const empty =
-    points.length === 0
-      ? `<text x="24" y="${headerH + 20}" font-size="13" fill="${muted}" font-family="ui-sans-serif, system-ui, sans-serif">Waiting for first sync…</text>`
-      : "";
+  const heatLegend = `
+  <text x="${padX}" y="${heatY + cell + 16}" font-size="11" fill="${muted}" font-family="${sans}">${esc(start)} → ${esc(end)}</text>
+  <text x="${padX + heatW - 70}" y="${heatY + cell + 16}" font-size="11" fill="${muted}" font-family="${sans}" text-anchor="end">less</text>
+  ${[0, 1, 2, 3, 4]
+    .map(
+      (lvl, i) =>
+        `<rect x="${padX + heatW - 64 + i * 12}" y="${heatY + cell + 7}" width="10" height="10" rx="2" fill="${heatColor(lvl, dark)}"/>`,
+    )
+    .join("")}
+  <text x="${padX + heatW + 4}" y="${heatY + cell + 16}" font-size="11" fill="${muted}" font-family="${sans}">more</text>`;
+
+  // Sparkline of cumulative tokens across window (step on snapshot days)
+  let lastTok = null;
+  const sparkVals = windowPoints.map((w) => {
+    if (w.point) lastTok = w.point.tokens;
+    return lastTok;
+  });
+  const known = sparkVals.filter((v) => v != null);
+  const sMin = Math.min(...known, 0);
+  const sMax = Math.max(...known, 1);
+  const sSpan = Math.max(sMax - sMin, 1);
+  const sparkPts = sparkVals
+    .map((v, i) => {
+      if (v == null) return null;
+      const x = heatX + i * (cell + gap) + cell / 2;
+      const y = sparkY + sparkH - ((v - sMin) / sSpan) * (sparkH - 8) - 4;
+      return `${x},${y}`;
+    })
+    .filter(Boolean);
+  const sparkPath =
+    sparkPts.length > 1
+      ? `<polyline fill="none" stroke="${accent}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${sparkPts.join(" ")}"/>`
+      : sparkPts.length === 1
+        ? `<circle cx="${sparkPts[0].split(",")[0]}" cy="${sparkPts[0].split(",")[1]}" r="4" fill="${accent}"/>`
+        : "";
+  const sparkDots = windowPoints
+    .map((w, i) => {
+      if (!w.point || sparkVals[i] == null) return "";
+      const x = heatX + i * (cell + gap) + cell / 2;
+      const y =
+        sparkY + sparkH - ((sparkVals[i] - sMin) / sSpan) * (sparkH - 8) - 4;
+      return `<circle cx="${x}" cy="${y}" r="3" fill="${accent}"/>`;
+    })
+    .join("");
+
+  const sparkBlock = `
+  <text x="${padX}" y="${sparkY - 8}" font-size="12" font-weight="600" fill="${text}" font-family="${sans}">Cumulative tokens · 累计 tokens</text>
+  <rect x="${padX}" y="${sparkY}" width="${heatW}" height="${sparkH}" rx="8" fill="${dark ? "#0d1117" : "#ffffff}" stroke="${grid}"/>
+  ${sparkPath}
+  ${sparkDots}`;
+
+  // Recent rows
+  const rows =
+    recent.length === 0
+      ? `<text x="${padX}" y="${rowsY + 18}" font-size="13" fill="${muted}" font-family="${sans}">Waiting for first sync…</text>`
+      : recent
+          .map((p, i) => {
+            const y = rowsY + i * rowH;
+            return `
+    <text x="${padX}" y="${y + 16}" font-size="12" fill="${muted}" font-family="${mono}">${esc(p.date)}</text>
+    <text x="140" y="${y + 16}" font-size="12" fill="${text}" font-family="${mono}">${esc(p.tokens_label)}</text>
+    <text x="260" y="${y + 16}" font-size="12" fill="${text}" font-family="${mono}">$${esc(String(p.cost_usd))}</text>
+    <text x="360" y="${y + 16}" font-size="12" fill="${muted}" font-family="${mono}">#${esc(String(p.rank))}</text>`;
+          })
+          .join("");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="AI coding ledger">
-  <title>AI coding ledger · ${esc(latest?.tokens_label || "?")} tokens</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="AI coding weather ledger">
+  <title>AI coding weather · ${esc(latest?.tokens_label || "?")} tokens</title>
   <rect width="100%" height="100%" rx="16" fill="${bg}"/>
   <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="15" fill="${panel}" stroke="${border}"/>
-  <text x="24" y="32" font-size="18" font-weight="700" fill="${text}" font-family="ui-sans-serif, system-ui, sans-serif">AI coding ledger · 用量账本</text>
-  <text x="24" y="52" font-size="12" fill="${muted}" font-family="ui-sans-serif, system-ui, sans-serif">Daily snapshots owned in git · 每天一张快照，写进仓库自己的历史</text>
-  <line x1="24" y1="${headerH - 4}" x2="${width - 24}" y2="${headerH - 4}" stroke="${grid}"/>
-  ${bars || empty}
-  <text x="24" y="${height - 14}" font-size="11" fill="${muted}" font-family="ui-sans-serif, system-ui, sans-serif">${points.length} snapshot${points.length === 1 ? "" : "s"} · synced ${esc(history.updated_at || "—")}</text>
+  ${hero}
+  ${heatCells}
+  ${heatLegend}
+  ${sparkBlock}
+  <text x="${padX}" y="${rowsY - 10}" font-size="12" font-weight="600" fill="${text}" font-family="${sans}">Recent · 最近</text>
+  ${rows}
+  <text x="${padX}" y="${height - 12}" font-size="11" fill="${muted}" font-family="${sans}">${history.points.length} snapshot${history.points.length === 1 ? "" : "s"} · synced ${esc(history.updated_at || "—")}</text>
 </svg>
 `;
 }

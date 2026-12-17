@@ -31,16 +31,16 @@ My TokenTracker board — how much AI coding I actually burn.
   </a>
 </p>
 
-### 用量账本 · Ledger
+### 用量天气 · Weather
 
-每天一张快照，账本自己变长。  
-One snapshot a day — the ledger grows on its own.
+28 天色带 + 累计曲线；每天一张快照，天气自己变厚。  
+A 28-day strip and cumulative curve — one snapshot a day, the weather thickens.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/ledger-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/ledger-light.svg" />
-    <img src="./assets/ledger-dark.svg" alt="AI coding ledger" width="100%" />
+    <img src="./assets/ledger-dark.svg" alt="AI coding weather" width="100%" />
   </picture>
 </p>
 
