@@ -36,6 +36,25 @@
   <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">打开完整画像 · Open full profile →</a>
 </p>
 
+## GitHub
+
+<p align="center">
+  <a href="https://github.com/MarsResearcher">
+    <img height="165" src="https://github-readme-stats.vercel.app/api?username=MarsResearcher&show_icons=true&theme=tokyonight&hide_border=true&count_private=true" alt="GitHub stats" />
+  </a>
+  <a href="https://github.com/MarsResearcher">
+    <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=MarsResearcher&layout=compact&theme=tokyonight&hide_border=true" alt="Top languages" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://streak-stats.demolab.com?user=MarsResearcher&theme=tokyonight&hide_border=true" alt="GitHub streak" />
+</p>
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=ts,js,react,nextjs,nodejs,python,html,css,docker,git" alt="Stack" />
+</p>
+
 ---
 
 ### Also shipping
