@@ -8,32 +8,23 @@
   <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme"><img src="https://api.tokentracker.cc/functions/tokentracker-badge-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&metric=rank&style=flat-square" alt="rank" /></a>
 </p>
 
-## AI coding usage · TokenTracker
+## AI · TokenTracker
 
 <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=dark" />
-    <img src="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=light" alt="TokenTracker — all time" />
+    <img src="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=light" alt="TokenTracker" />
   </picture>
 </a>
 
-<p align="center">
-  <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=dark&period=week" />
-      <img src="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=light&period=week" alt="TokenTracker — this week" width="48%" />
-    </picture>
-  </a>
-  <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=dark&period=month" />
-      <img src="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=light&period=month" alt="TokenTracker — this month" width="48%" />
-    </picture>
-  </a>
-</p>
+<p align="center"><a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">完整画像 →</a></p>
+
+## Card · Gitscout
 
 <p align="center">
-  <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">打开完整画像 · Open full profile →</a>
+  <a href="https://gitscout.io/u/marsresearcher">
+    <img src="./assets/gitscout.png" alt="Gitscout — 42 FRONTEND · Bronze" width="560" />
+  </a>
 </p>
 
 ## GitHub
@@ -45,18 +36,6 @@
   <a href="https://github.com/MarsResearcher">
     <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=MarsResearcher&layout=compact&theme=tokyonight&hide_border=true" alt="Top languages" />
   </a>
-</p>
-
-<p align="center">
-  <img src="https://streak-stats.demolab.com?user=MarsResearcher&theme=tokyonight&hide_border=true" alt="GitHub streak" />
-</p>
-
-<p align="center">
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=MarsResearcher&theme=tokyonight&utcOffset=8" alt="Productive time UTC+8" />
-</p>
-
-<p align="center">
-  <img src="https://ghchart.rshah.org/7aa2f7/MarsResearcher" alt="Contribution chart" />
 </p>
 
 <p align="center">
