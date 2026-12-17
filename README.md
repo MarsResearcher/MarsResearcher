@@ -39,6 +39,12 @@
 ## GitHub
 
 <p align="center">
+  <a href="https://gitscout.io/u/MarsResearcher">
+    <img src="https://gitscout.io/badge/MarsResearcher.png?size=full" alt="Gitscout card" width="280" />
+  </a>
+</p>
+
+<p align="center">
   <a href="https://github.com/MarsResearcher">
     <img height="165" src="https://github-readme-stats.vercel.app/api?username=MarsResearcher&show_icons=true&theme=tokyonight&hide_border=true&count_private=true" alt="GitHub stats" />
   </a>
@@ -52,12 +58,30 @@
 </p>
 
 <p align="center">
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=MarsResearcher&theme=tokyonight&utcOffset=8" alt="Productive time UTC+8" />
+</p>
+
+<p align="center">
+  <img src="https://ghchart.rshah.org/7aa2f7/MarsResearcher" alt="Contribution chart" />
+</p>
+
+<p align="center">
   <img src="https://skillicons.dev/icons?i=ts,js,react,nextjs,nodejs,python,html,css,docker,git" alt="Stack" />
 </p>
 
----
+## Shipping
 
-### Also shipping
+<p align="center">
+  <a href="https://github.com/MarsResearcher/piclab">
+    <img src="https://github-readme-stats.vercel.app/api/pin/?username=MarsResearcher&repo=piclab&theme=tokyonight&hide_border=true" alt="piclab" />
+  </a>
+  <a href="https://github.com/MarsResearcher/island-time">
+    <img src="https://github-readme-stats.vercel.app/api/pin/?username=MarsResearcher&repo=island-time&theme=tokyonight&hide_border=true" alt="island-time" />
+  </a>
+</p>
 
-- **[PicLab](https://github.com/MarsResearcher/piclab)** — offline layout bench · [demo](https://marsresearcher.github.io/piclab/)
-- **[小岛时光 · Island Time](https://github.com/MarsResearcher/island-time)** — walkable island, no score · [play](https://marsresearcher.github.io/island-time/)
+<p align="center">
+  <a href="https://marsresearcher.github.io/piclab/">PicLab demo</a>
+  ·
+  <a href="https://marsresearcher.github.io/island-time/">Island Time play</a>
+</p>
