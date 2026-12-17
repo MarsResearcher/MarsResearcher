@@ -1,0 +1,11 @@
+{
+  "zh": "看板在盯着你。你也在盯着看板。",
+  "en": "The board is watching you. You’re watching it back.",
+  "mood": "spicy",
+  "escape": {
+    "zh": "逃去小岛 →",
+    "en": "Escape to the island →",
+    "href": "https://marsresearcher.github.io/island-time/"
+  },
+  "date": "2026-12-17"
+}

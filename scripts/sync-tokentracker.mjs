@@ -80,6 +80,130 @@ function upsertPoint(history, point) {
   };
 }
 
+async function ensureDay0(point) {
+  const path = join(DATA, "day0.json");
+  try {
+    const existing = JSON.parse(await readFile(path, "utf8"));
+    if (existing?.date) return existing;
+  } catch {
+    // create below
+  }
+  const day0 = {
+    ...point,
+    sealed_at: new Date().toISOString(),
+    note: "First public meter reading · 第一次公开读数",
+  };
+  await writeFile(path, `${JSON.stringify(day0, null, 2)}\n`);
+  return day0;
+}
+
+function hashPick(seed, list) {
+  let h = 0;
+  for (const ch of seed) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+  return list[h % list.length];
+}
+
+function pickTransmission(point) {
+  const sleepy = [
+    {
+      zh: "火星上的人还在睡，计量器却醒着。",
+      en: "Mars is still asleep. The meter is not.",
+    },
+    {
+      zh: "💤 先睡觉。数字自己会涨。",
+      en: "💤 Sleep first. The numbers can wait—and won’t.",
+    },
+    {
+      zh: "慢是一种功能，不是 bug。",
+      en: "Slow is a feature, not a bug.",
+    },
+  ];
+  const spicy = [
+    {
+      zh: "用量有点吵——该去小岛散步了。",
+      en: "Tokens getting loud — time to walk the island.",
+    },
+    {
+      zh: "今天的燃料闻起来像火箭。",
+      en: "Today’s fuel smells like a rocket.",
+    },
+    {
+      zh: "看板在盯着你。你也在盯着看板。",
+      en: "The board is watching you. You’re watching it back.",
+    },
+  ];
+  const craft = [
+    {
+      zh: "计量器安静时，适合打开排版台。",
+      en: "When the meter hushes, open the layout bench.",
+    },
+    {
+      zh: "造一点小东西，再回来看天气。",
+      en: "Make a small thing. Then check the weather again.",
+    },
+  ];
+
+  let pool = sleepy;
+  let mood = "sleepy";
+  if (point.rank && point.rank <= 500) {
+    pool = spicy;
+    mood = "spicy";
+  } else if (point.cost_usd != null && point.cost_usd < 100) {
+    pool = craft;
+    mood = "craft";
+  }
+
+  const line = hashPick(`${point.date}:${point.rank}:${point.tokens_label}`, pool);
+  const escape =
+    mood === "spicy"
+      ? {
+          zh: "逃去小岛 →",
+          en: "Escape to the island →",
+          href: "https://marsresearcher.github.io/island-time/",
+        }
+      : mood === "craft"
+        ? {
+            zh: "坐下做东西 →",
+            en: "Sit and make →",
+            href: "https://marsresearcher.github.io/piclab/",
+          }
+        : {
+            zh: "看完整画像 →",
+            en: "Open full profile →",
+            href: `https://www.tokentracker.cc/u/${USER_ID}?ref=readme`,
+          };
+
+  return { ...line, mood, escape, date: point.date };
+}
+
+function renderTransmission(tx, theme) {
+  const dark = theme === "dark";
+  const bg = dark ? "#0d1117" : "#ffffff";
+  const panel = dark ? "#161b22" : "#f6f8fa";
+  const border = dark ? "#30363d" : "#d0d7de";
+  const text = dark ? "#e6edf3" : "#1f2328";
+  const muted = dark ? "#8b949e" : "#656d76";
+  const accent = dark ? "#58a6ff" : "#0969da";
+  const sans = "ui-sans-serif, system-ui, sans-serif";
+  const width = 720;
+  const height = 96;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Daily transmission">
+  <title>${esc(tx.zh)} / ${esc(tx.en)}</title>
+  <rect width="100%" height="100%" rx="16" fill="${bg}"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="15" fill="${panel}" stroke="${border}"/>
+  <text x="24" y="28" font-size="11" fill="${accent}" font-family="${sans}" font-weight="600">TRANSMISSION · ${esc(tx.date)} · ${esc(tx.mood)}</text>
+  <text x="24" y="54" font-size="16" fill="${text}" font-family="${sans}" font-weight="600">${esc(tx.zh)}</text>
+  <text x="24" y="76" font-size="13" fill="${muted}" font-family="${sans}">${esc(tx.en)}</text>
+</svg>
+`;
+}
+
+function poeticCommitMessage(point, tx) {
+  return `day ${point.date} · ${point.tokens_label} · #${point.rank} · ${tx.en}`;
+}
+
 function esc(s) {
   return String(s)
     .replaceAll("&", "&amp;")
@@ -163,10 +287,16 @@ function renderLedger(history, theme) {
   const height =
     rowsY + Math.max(recent.length, 1) * rowH + footerH + 8;
 
+  const day0 = history.day0;
+  const plaque = day0
+    ? `<text x="${width - padX}" y="34" font-size="11" fill="${muted}" font-family="${mono}" text-anchor="end">DAY-0 ${esc(day0.date)} · ${esc(day0.tokens_label)} · #${esc(String(day0.rank))}</text>`
+    : "";
+
   // Hero stats
   const hero = `
   <text x="${padX}" y="34" font-size="18" font-weight="700" fill="${text}" font-family="${sans}">AI coding weather · 用量天气</text>
-  <text x="${padX}" y="54" font-size="12" fill="${muted}" font-family="${sans}">28-day strip · last snapshots · git-owned</text>
+  ${plaque}
+  <text x="${padX}" y="54" font-size="12" fill="${muted}" font-family="${sans}">Mars lab meter · 28-day strip · git-owned</text>
   <text x="${padX}" y="92" font-size="28" font-weight="700" fill="${text}" font-family="${mono}">${esc(latest?.tokens_label || "—")}</text>
   <text x="${padX}" y="110" font-size="12" fill="${muted}" font-family="${sans}">tokens</text>
   <text x="220" y="92" font-size="28" font-weight="700" fill="${text}" font-family="${mono}">$${esc(String(latest?.cost_usd ?? "—"))}</text>
@@ -299,8 +429,18 @@ async function main() {
     rank: stats.rank,
     source_title: stats.title,
   };
-  const history = upsertPoint(await loadHistory(), point);
+  const day0 = await ensureDay0(point);
+  const history = {
+    ...upsertPoint(await loadHistory(), point),
+    day0,
+  };
   await writeFile(join(DATA, "history.json"), `${JSON.stringify(history, null, 2)}\n`);
+
+  const tx = pickTransmission(point);
+  await writeFile(join(DATA, "transmission.json"), `${JSON.stringify(tx, null, 2)}\n`);
+  await writeFile(join(ASSETS, "transmission-dark.svg"), renderTransmission(tx, "dark"));
+  await writeFile(join(ASSETS, "transmission-light.svg"), renderTransmission(tx, "light"));
+  await writeFile(join(DATA, "commit-message.txt"), `${poeticCommitMessage(point, tx)}\n`);
 
   await writeFile(join(ASSETS, "ledger-dark.svg"), renderLedger(history, "dark"));
   await writeFile(join(ASSETS, "ledger-light.svg"), renderLedger(history, "light"));
@@ -314,6 +454,9 @@ async function main() {
         cost_usd: point.cost_usd,
         rank: point.rank,
         snapshots: history.points.length,
+        mood: tx.mood,
+        line: tx.en,
+        day0: day0.date,
       },
       null,
       2,

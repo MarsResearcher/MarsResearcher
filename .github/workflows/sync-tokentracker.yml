@@ -39,6 +39,10 @@ jobs:
             echo "No changes"
             exit 0
           fi
-          git commit -m "chore: sync TokenTracker snapshot $(date -u +%Y-%m-%d)"
+          MSG="$(cat data/commit-message.txt | head -n 1)"
+          if [ -z "$MSG" ]; then
+            MSG="day $(date -u +%Y-%m-%d) · tokentracker sync"
+          fi
+          git commit -m "$MSG"
           git pull --rebase --autostash origin main || true
           git push
