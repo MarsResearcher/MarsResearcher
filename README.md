@@ -39,12 +39,6 @@
 ## GitHub
 
 <p align="center">
-  <a href="https://gitscout.io/u/MarsResearcher">
-    <img src="https://gitscout.io/badge/MarsResearcher.png?size=full" alt="Gitscout card" width="280" />
-  </a>
-</p>
-
-<p align="center">
   <a href="https://github.com/MarsResearcher">
     <img height="165" src="https://github-readme-stats.vercel.app/api?username=MarsResearcher&show_icons=true&theme=tokyonight&hide_border=true&count_private=true" alt="GitHub stats" />
   </a>
