@@ -2,7 +2,6 @@ name: Sync TokenTracker
 
 on:
   schedule:
-    # Asia/Shanghai morning-ish (00:17 UTC ≈ 08:17 CST)
     - cron: "17 0 * * *"
   workflow_dispatch:
 
@@ -17,32 +16,20 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
-
-      - name: Mirror embeds + grow ledger
-        run: node scripts/sync-tokentracker.mjs
-
+      - run: node scripts/sync-tokentracker.mjs
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets data README.md
+          git add assets
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
-          MSG="$(cat data/commit-message.txt | head -n 1)"
-          if [ -z "$MSG" ]; then
-            MSG="day $(date -u +%Y-%m-%d) · tokentracker sync"
-          fi
-          git commit -m "$MSG"
+          git commit -m "chore: mirror TokenTracker assets $(date -u +%Y-%m-%d)"
           git pull --rebase --autostash origin main || true
           git push
