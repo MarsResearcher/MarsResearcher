@@ -10,7 +10,27 @@
 
 ## AI coding usage · TokenTracker
 
-[![My AI coding usage](https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=dark)](https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme)
+<a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=dark" />
+    <img src="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=light" alt="TokenTracker — all time" />
+  </picture>
+</a>
+
+<p align="center">
+  <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=dark&period=week" />
+      <img src="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=light&period=week" alt="TokenTracker — this week" width="48%" />
+    </picture>
+  </a>
+  <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=dark&period=month" />
+      <img src="https://api.tokentracker.cc/functions/tokentracker-embed-svg?user_id=a45ab6d3-56d9-494a-90ec-a783e7cecd81&theme=light&period=month" alt="TokenTracker — this month" width="48%" />
+    </picture>
+  </a>
+</p>
 
 <p align="center">
   <a href="https://www.tokentracker.cc/u/a45ab6d3-56d9-494a-90ec-a783e7cecd81?ref=readme">打开完整画像 · Open full profile →</a>

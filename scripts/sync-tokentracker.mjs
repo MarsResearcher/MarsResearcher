@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const USER_ID = "a45ab6d3-56d9-494a-90ec-a783e7cecd81";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ASSETS = join(ROOT, "assets");
-const UA = "MarsResearcher-profile-sync/2.0 (+https://github.com/MarsResearcher/MarsResearcher)";
+const UA = "MarsResearcher-profile-sync/2.1 (+https://github.com/MarsResearcher/MarsResearcher)";
 const BASE = "https://api.tokentracker.cc/functions";
 
 async function fetchText(url) {
@@ -20,17 +20,29 @@ async function fetchText(url) {
 
 async function main() {
   await mkdir(ASSETS, { recursive: true });
-  const dark = await fetchText(`${BASE}/tokentracker-embed-svg?user_id=${USER_ID}&theme=dark`);
-  const light = await fetchText(`${BASE}/tokentracker-embed-svg?user_id=${USER_ID}&theme=light`);
-  await writeFile(join(ASSETS, "tokentracker-dark.svg"), dark);
-  await writeFile(join(ASSETS, "tokentracker-light.svg"), light);
+  const mirrored = [];
+
+  for (const theme of ["dark", "light"]) {
+    for (const period of ["", "week", "month"]) {
+      const qs = new URLSearchParams({ user_id: USER_ID, theme });
+      if (period) qs.set("period", period);
+      const name = period ? `tokentracker-${theme}-${period}.svg` : `tokentracker-${theme}.svg`;
+      const svg = await fetchText(`${BASE}/tokentracker-embed-svg?${qs}`);
+      await writeFile(join(ASSETS, name), svg);
+      mirrored.push(name);
+    }
+  }
+
   for (const metric of ["tokens", "cost", "rank"]) {
     const badge = await fetchText(
       `${BASE}/tokentracker-badge-svg?user_id=${USER_ID}&metric=${metric}&style=flat-square`,
     );
-    await writeFile(join(ASSETS, `badge-${metric}.svg`), badge);
+    const name = `badge-${metric}.svg`;
+    await writeFile(join(ASSETS, name), badge);
+    mirrored.push(name);
   }
-  console.log(JSON.stringify({ ok: true, mirrored: ["embed", "badges"] }));
+
+  console.log(JSON.stringify({ ok: true, mirrored }));
 }
 
 main().catch((e) => {
